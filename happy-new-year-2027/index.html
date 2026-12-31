@@ -65,7 +65,7 @@ button circle{stroke-width:.7;opacity:.38}
 </style></head>
 <body>
 <canvas id="ocean"></canvas><canvas id="under"></canvas><canvas id="spray"></canvas><canvas id="over"></canvas>
-<div id="grade" aria-hidden="true"></div><div id="grain" aria-hidden="true"></div>
+<div id="grade" aria-hidden="true"></div>
 <main id="play" tabindex="0" role="button" aria-label="轻触小猫，划过海面画光桥，长按慢看星鲸追光。轻点天空放烟花，长按放图案，也能手绘。点2027看融合版，长按看经典版。左上角罗盘可选择场景。"></main>
 <aside><button id="again" aria-label="重播" tabindex="-1"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15"/><path d="M9.5 14a7 7 0 1 1 .4 5m-.8-9v4.5l4-1.2"/></svg></button>
 <button id="music" aria-label="开启声音"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15"/><path class="bar" d="M9 14v4M23 14v4"/><path class="bar b2" d="M12.5 11v10M19.5 12v8"/><path class="bar b3" d="M16 8.5v15"/><path class="mute" d="M8 24L24 8" stroke-width="1.5"/></svg></button></aside>
@@ -343,14 +343,14 @@ const Cat=(()=>{
    }
   }
  }
- let buffer=null,drawCtx,im,W,H,scale,Z,Nx,Ny,Base,Ink,Kind,Pile;
+ let buffer=null,drawCtx,im,W,H,scale,Z,Nx,Ny,Base,Ink,Kind,Pile;const eyeNets=[];
  function target(fast,height){
   // The output scale is tied to actual physical display pixels. Quantized
   // sizes keep the surface allocation stable through each tracking shot.
   const pixel=typeof D==='number'?D:2.5;
   const want=typeof U==='number'&&U>0?min(typeof innerHeight==='number'?innerHeight*.268:10000,U*(fast?.356:.46)):height/pixel;
-  const px=pixel*want/170, limit=quality<.67?(fast?1.85:2.32):quality<.89?(fast?2.12:2.62):(fast?2.27:2.89);
-  const s=min(limit,max(fast?1.72:2.1,Math.ceil(px*1.14*4)*.25));
+  const px=pixel*want/170, limit=fast?(quality<.67?1.85:quality<.89?2.12:2.27):3.25;
+  const s=min(limit,max(fast?1.72:2.1,Math.ceil(px*(fast?1.14:1.4)*4)*.25));
   if(s===scale&&W===(fast?round(333*s):round(191*s)))return;
   scale=s;W=round((fast?333:191)*scale);H=round((fast?229:204)*scale);
   if(!buffer){buffer=layer(W,H);drawCtx=buffer.getContext('2d')}
@@ -803,12 +803,12 @@ const Cat=(()=>{
    light.reach.y=y+(high/toe.len/scale-193)*height/170;
   }
   if(light&&light.feet)fitFeet(light.feet,x,y,height,angle,xo);
-  Z.fill(-1e3);Ink.fill(0);Pile.fill(0);
+  Z.fill(-1e3);Ink.fill(0);Pile.fill(0);eyeNets.length=0;
   for(let k=0;k<nets.length;k++){
     let net=nets[k],{base,m,n,mat,fur,code}=net;
     let closed=(code===216||code===118||code===152||code===68||code===226||code===52||code===28);
     if(code===22&&mat===4)continue;
-    if(code===152&&mat===1){eyePose(net);mat=12}
+    if(code===152&&mat===1){eyePose(net);mat=12;eyeNets.push(net)}
     shade(net);
     let step=m+1;
     for(let i=0,b=base;i<n;i++,b+=step){
@@ -827,6 +827,20 @@ const Cat=(()=>{
   ctx.imageSmoothingEnabled=true;
   ctx.imageSmoothingQuality='high';
   ctx.drawImage(buffer,-xo,fast?-213:-193,W/scale,H/scale);
+  if(!fast&&eyeNets.length===2){
+   const cs=eyeNets.map(e=>{let sx=0,sy=0,c=0;for(let j=e.base;j<e.base+(e.n+1)*(e.m+1);j++){sx+=screenX[j];sy+=screenY[j];c++}return [sx/c/scale-xo,sy/c/scale-193]});
+   const dx=cs[1][0]-cs[0][0],dy=cs[1][1]-cs[0][1],d=Math.hypot(dx,dy);
+   if(d>6&&d<60){
+    const ux=dx/d,uy=dy/d,nx=-uy,ny=ux,down=ny>0?1:-1;
+    ctx.globalCompositeOperation='source-over';
+    for(let k=0;k<2;k++){
+     const out=k?1:-1,cx=cs[k][0]+out*ux*d*.16+down*nx*d*.42,cy=cs[k][1]+out*uy*d*.16+down*ny*d*.42;
+     const g=ctx.createRadialGradient(cx,cy,0,cx,cy,d*.3);
+     g.addColorStop(0,'rgba(255,120,138,.5)');g.addColorStop(.55,'rgba(255,135,150,.24)');g.addColorStop(1,'rgba(255,150,160,0)');
+     ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,d*.3,d*.2,Math.atan2(uy,ux),0,Math.PI*2);ctx.fill()
+    }
+   }
+  }
   ctx.restore()
  }
 
