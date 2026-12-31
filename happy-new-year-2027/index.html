@@ -5975,10 +5975,10 @@ function navigation(){
 }
 function drawHint(label,k,kind){
  if(!label||k<.005||!guides||locked)return;
- const c=hi,z=min(1.27,max(.82,K)),y=H-max(49*z,.065*H)+(1-k)*4*z;
+ const c=hi,z=1.28*min(1.27,max(.82,K)),y=H-max(49*z,.07*H)+(1-k)*4*z;
  c.save();c.translate(X,y);c.scale(z,z);c.globalAlpha=k;
- let f=frac(elapsed*.57),words=Array.from(label),sz=14.35,spacing=2.1;
- c.font='500 '+sz+'px "Songti SC","STSong","PingFang SC",serif';c.textAlign='center';c.textBaseline='middle';
+ let f=frac(elapsed*.57),words=Array.from(label),sz=14.35,spacing=1.6;
+ c.font='600 '+sz+'px "Songti SC","STSong","PingFang SC",serif';c.textAlign='center';c.textBaseline='middle';
  let widths=words.map(ch=>c.measureText(ch).width+spacing),span=widths.reduce((m,x)=>m+x,0);
  let L=span/2+15;
  if(W<H&&(t<7.35||t>35))c.translate(max(0,min(.111*W/z,W/(2*z)-L-19)),0);
@@ -5986,7 +5986,7 @@ function drawHint(label,k,kind){
  glow(c,0,0,L*1.69,'4,9,23',.96,29);
  c.lineCap='round';c.lineJoin='round';
  for(let sign of [-1,1]){
-   let x0=sign*(L+10),x1=sign*(L+45);
+   let x0=sign*(L+10),x1=sign*(L+min(45,max(16,W/(2*z)-L-8)));
    stroke(c,x0,0,x1,0,grad(c,x0,0,x1,0,'#ffda99a6','#ffe2b900'),.74);
    spark(c,x0,0,2.5,.8,'#ffdfab')
  }
