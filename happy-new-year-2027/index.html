@@ -55,9 +55,18 @@ button circle{stroke-width:.7;opacity:.38}
 #intro{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#132748,#040a1b 58%);z-index:8;pointer-events:none;transition:opacity .32s ease}
 #intro svg{width:46px;height:46px;animation:pulse 1s ease infinite alternate;filter:drop-shadow(0 0 12px #ffcb68)}
 @keyframes pulse{from{transform:scale(.72);opacity:.6}to{transform:scale(1);opacity:1}}
+
+#ocean{filter:contrast(1.07) saturate(1.06) brightness(.97)}
+#grade{position:fixed;inset:0;pointer-events:none;z-index:4;
+ background:radial-gradient(ellipse 120% 95% at 50% 46%,transparent 52%,rgba(1,4,16,.38) 82%,rgba(0,2,10,.62) 100%),
+ linear-gradient(180deg,rgba(20,70,110,.07),transparent 45%,rgba(255,150,70,.035) 75%,rgba(10,40,80,.08));mix-blend-mode:normal}
+#grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:4;opacity:.05;mix-blend-mode:overlay;animation:grain .9s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){#grain{animation:none}}
 </style></head>
 <body>
 <canvas id="ocean"></canvas><canvas id="under"></canvas><canvas id="spray"></canvas><canvas id="over"></canvas>
+<div id="grade" aria-hidden="true"></div><canvas id="grain" aria-hidden="true"></canvas>
 <main id="play" tabindex="0" role="button" aria-label="轻触小猫，划过海面画光桥，长按慢看星鲸追光。轻点天空放烟花，长按放图案，也能手绘。点2027看融合版，长按看经典版。左上角罗盘可选择场景。"></main>
 <aside><button id="again" aria-label="重播" tabindex="-1"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15"/><path d="M9.5 14a7 7 0 1 1 .4 5m-.8-9v4.5l4-1.2"/></svg></button>
 <button id="music" aria-label="开启声音"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15"/><path class="bar" d="M9 14v4M23 14v4"/><path class="bar b2" d="M12.5 11v10M19.5 12v8"/><path class="bar b3" d="M16 8.5v15"/><path class="mute" d="M8 24L24 8" stroke-width="1.5"/></svg></button></aside>
@@ -932,9 +941,9 @@ function satellite(q,cx,cy,r,t,dolly,luna){
   const p=v[i],x=v[i+1],y=v[i+2],z=v[i+3],l=(-.765-tilt)*x+(.346-tilt)*y-(.652-tilt)*z;
   const cut=smooth((l+.027+v[i+6])*14),limb=(1-z)*(1-z)*(.3+.49*cut);
   let sun=cut*(.48+.62*sqrt(clamp(l*2.2)))*v[i+4],bounce=v[i+5];
-  d[p]=5+7*bounce+sun*329+limb*84;
-  d[p+1]=13+17*bounce+sun*266+limb*108;
-  d[p+2]=29+31*bounce+sun*188+limb*152;
+  d[p]=30+30*bounce+sun*329+limb*84;
+  d[p+1]=47+40*bounce+sun*266+limb*108;
+  d[p+2]=80+52*bounce+sun*188+limb*152;
  }
  g.putImageData(im,0,0);
  q.save();q.globalAlpha=luna;
@@ -1572,7 +1581,7 @@ function atmosphere(q,t,hh,dawn,pan,story,light,luna,quality){
    const x0=drift-.5*w*sx+1.2*sin(21*z+.51*t),y0=833-t*9.48-84*m+39*z;
    const y1=1275+t*13.42-122*m+243*z,y2=585-t*19.37-131*m+597*z;
    const row0=8*y0,row1=8*y1,row2=8*y2;
-   const lampW=ratio/(.009+.038*v),starW=ratio/(.019+.066*v),sunW=ratio/(.022+.047*v);
+   const lampW=ratio/(.009+.038*v),starW=ratio/(.03+.1*v),sunW=ratio/(.022+.047*v);
    const eye=1/(1+z*3.27),haze=1/(1+z*16),focus=light*.37/(1+14*sqr(z-.19));
    const surfaceX=(.02+.045*q)/ratio,crest=.047+.127*q;
    const view=1-.17*f,far=smooth(z*7.39),distortion=.28+.72*far;
@@ -1654,7 +1663,7 @@ function atmosphere(q,t,hh,dawn,pan,story,light,luna,quality){
     const gap=(x-.56+.03*pan+.82*bend)*ratio*7.4;
     const spill=(1-bright)*visible*(.24+.48*shell+.23*brim*brim)/((1+gap*gap)*(1+z*6.5));
     let gold=goldLevel*(.12+eye)*ld*glitter;
-    let silver=moonLevel*(.71+.36*eye)*md*glitter;
+    let silver=moonLevel*(.71+.36*eye)*md*(glitter*2.1+.035+.11*shell);
     const peach=bright*sd*(glitter*(.74+.81*eye)+(.222+.76*eye)*seam+1.24*air);
     const falloff=1-.36*close*(.42+.58*f);silver*=falloff;gold*=falloff;
     let caustic=focus*(.24+1.12*shell+.81*brim)/(1+17*sqr(x-.55-.038*tilt));
@@ -6244,4 +6253,5 @@ document.addEventListener('visibilitychange',()=>{
 requestAnimationFrame(tick);
 
 })();
-</script></body></html>
+</script><script>(()=>{const c=document.getElementById('grain');if(!c)return;c.width=c.height=256;const g=c.getContext('2d'),im=g.createImageData(256,256);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);c.style.imageRendering='pixelated';c.style.width='200%';c.style.height='200%';c.style.background='none';const u=c.toDataURL();const d=document.createElement('div');d.id='grain';d.setAttribute('aria-hidden','true');d.style.backgroundImage='url('+u+')';d.style.backgroundSize='256px 256px';c.replaceWith(d)})();</script>
+</body></html>
