@@ -5675,13 +5675,13 @@ function greetingAt(time){
 function pet(){
   if(t-petClock<1.32)return;
   // Capture the displayed arm before changing the active animation.
-  petStart=frac(greetingAt(t));petClock=t;petSince=elapsed;lastLap=max(35.61,t+1.304);
+  petStart=0;petClock=t;petSince=elapsed;lastLap=max(35.61,t+1.304);
   if(ac&&!muted){chime(88,.036,.81);chime(91,.025,1.3,.109);waveNoise(.046,115,271,1,.17)}
 }
 function cuddled(){
  const v=t-petClock;
- if(v<0||v>=1.304)return ['wave',greetingAt(t)];
- return ['nuzzle',sat((v-.05)/1.254)]
+ if(v>=0&&v<1.304)return ['nuzzle',sat((v-.05)/1.254)];
+ return ['wave',0]
 }
 function strokeSample(path,maxSide,limit){
  if(path.length<3)return;
