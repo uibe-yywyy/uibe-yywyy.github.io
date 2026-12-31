@@ -61,6 +61,7 @@ button circle{stroke-width:.7;opacity:.38}
  linear-gradient(180deg,rgba(20,70,110,.07),transparent 45%,rgba(255,150,70,.035) 75%,rgba(10,40,80,.08));mix-blend-mode:normal}
 #grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:4;opacity:.035}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}}
+#atlas nav button[hidden]{display:none}
 </style></head>
 <body>
 <canvas id="ocean"></canvas><canvas id="under"></canvas><canvas id="spray"></canvas><canvas id="over"></canvas>
@@ -73,12 +74,12 @@ button circle{stroke-width:.7;opacity:.38}
 <button id="atlasClose" aria-label="收起星图"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><path d="M10 10l12 12m0-12L10 22"/></svg></button>
 <div><h1>星海彼岸</h1><div class="skyline">2026 ✦ 2027</div>
 <nav aria-label="选择场景">
-<button id="go0"><span>灯塔码头<small>在海面画出小猫的光桥</small></span><time>01</time></button>
-<button id="go1"><span>踏浪追星<small>划过海面召唤鱼群，划过天空洒落流星</small></span><time>02</time></button>
-<button id="go2"><span>星鲸逐光<small>小猫化星，长按慢看鲸跃</small></span><time>03</time></button>
-<button id="go3"><span>星尘成字<small>用指尖拨开星尘</small></span><time>04</time></button>
-<button id="go4"><span>新年烟火<small>点天空放烟花，长按放图案，也可手绘</small></span><time>05</time></button>
-<button id="go5"><span>海上烟火秀<small>轻点 2027 看融合版，长按看经典版</small></span><time>06</time></button>
+<button id="go0" hidden><span>灯塔码头<small>在海面画出小猫的光桥</small></span><time>01</time></button>
+<button id="go1" hidden><span>踏浪追星<small>划过海面召唤鱼群，划过天空洒落流星</small></span><time>02</time></button>
+<button id="go2" hidden><span>星鲸逐光<small>小猫化星，长按慢看鲸跃</small></span><time>03</time></button>
+<button id="go3" hidden><span>星尘成字<small>用指尖拨开星尘</small></span><time>04</time></button>
+<button id="go4"><span>新年烟火<small>点天空放烟花，长按放图案，也可手绘</small></span><time>01</time></button>
+<button id="go5"><span>海上烟火秀<small>轻点 2027 看融合版，长按看经典版</small></span><time>02</time></button>
 </nav>
 <footer><button id="lights" aria-pressed="true">手势提示<span></span></button><button id="resume">继续航行<svg viewBox="0 0 16 16"><path d="M4 3l6 5-6 5"/></svg></button></footer></div></section>
 <div id="intro" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 1Q25 22 44 24Q25 25 24 47Q23 26 4 24Q23 22 24 1" fill="#ffeba3"/></svg></div>
@@ -95,7 +96,7 @@ let rand=seeded(27),R=Float32Array.from({length:8192},rand);const rnd=i=>R[(i|0)
 let W,H,X,U,K,D,horizon,pan,dawn,quality=1,elapsed=0,t=-1,dt=0,begun=false,era=0,behind=0;
 let mouse=null,press=null,md=null,catAt=null,rewind=-100,crown=null,weather=0,slow=0,shock=-50;
 const midnight=Date.UTC(2026,11,31,16),quiet=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let remaining=(midnight-Date.now())/1000,locked=false,loaded=0;
+let remaining=(midnight-Date.now())/1000,locked=false,loaded=0,midShow=false;
 const halos=new Map();
 function layer(w,h){let cv=document.createElement('canvas');cv.width=Math.max(1,round(w));cv.height=Math.max(1,round(h));return cv}
 function glow(c,x,y,w,color,a,h=w){
@@ -1781,7 +1782,7 @@ function atmosphere(q,t,hh,dawn,pan,story,light,luna,quality){
   g.restore();
   if(site&&site.lamp!=null)lamp=site.lamp;
   if((water.quality>.65)!==(quality>.65))water=state.water=buildSea(quality);
-  const step=quality>.7?.027:.045;
+  const step=quality>.7?.04:.06;
   if(water.last>t||t-water.last>=step||abs((water.dawn||0)-dawn)>.03||abs((water.high||0)-horizon)>S*.012){
    sea(t,hh,dawn,pan,light,quality,lamp,visibility,luna,story);water.high=horizon
   }
@@ -6186,7 +6187,7 @@ function render(){
  traceLesson();fingertips();tips();transitionFrame();flush();
  if(!firstPaint&&Cat.ready()){firstPaint=true;let e=$('intro');if(e){e.style.opacity=0;setTimeout(()=>e.remove?.(),420)}}
 }
-function startStory(next=0,flare=false){
+function startStory(next=codeSections[4],flare=false){
  if(locked)return;
  let keep=waypoint>0?memoryPath:null,priorSketch=waypoint>0&&written?sketch.slice():null;clearActions();if(keep)memoryPath={...keep,used:false};waypoint=-1;press=null;mouse=null;slow=0;
  if(flare){rewind=elapsed;fadeVoices()}if(ac&&master&&!muted)master.gain.setTargetAtTime(.7,ac.currentTime+(flare?.055:0),.045);touches=[];tail=[];
@@ -6208,14 +6209,15 @@ function tick(now){
  if(Cat.ready()&&!loaded)loaded=elapsed;
  remaining=(midnight-Date.now())*.001;
  if(!locked&&remaining<=10&&remaining>-.5){
-   pending=null;startStory(20.5-remaining,true);locked=true;slow=0;press=null
+   pending=null;if(t<codeSections[4]||!begun)startStory(codeSections[4],true);locked=true;slow=0;press=null;midShow=false
  }
  if(locked){
-   t=20.5-remaining;
+   t+=dt;
    if(remaining>0&&noted!==ceil(remaining)){noted=ceil(remaining);if(ac&&!muted)chime(76,.041,.5)}
+   if(remaining<=0&&!midShow){midShow=true;Gala.begin(X,.3*H,false)}
    if(remaining< -1.7)locked=false
  }else{
-  if(!begun&&loaded&&elapsed-loaded>=2.93&&!quiet)startStory();
+  if(!begun&&loaded&&elapsed-loaded>=.25)startStory();
   slow=mix(slow,press&&press.m==='slow'&&real-press.wall>.18&&t>19.68&&t<26.5?1:0,1-exp(-dt*7));
   if(begun)t+=dt*(1-.69*slow)*(1+.29*E(6.87,5.36,t))
  }
@@ -6238,7 +6240,7 @@ world.addEventListener('keydown',e=>{
  e.preventDefault();touchOn({clientX:X,clientY:t>=30.72&&crown?crown.y:.74*H});touchEnd({})
 });
 $('music').addEventListener('click',()=>{listen(!ac||muted);if(!begun)startStory()});
-$('again').addEventListener('click',()=>{if(!ac&&!muted)listen(true);transition(0)});
+$('again').addEventListener('click',()=>{if(!ac&&!muted)listen(true);transition(codeSections[4])});
 let settle=0,turned=-10;
 window.addEventListener('resize',()=>{
  clearTimeout(settle);
