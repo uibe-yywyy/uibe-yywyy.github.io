@@ -85,7 +85,7 @@ button circle{stroke-width:.7;opacity:.38}
 <noscript><style>aside,#intro,#atlasKey{display:none}</style><p style="text-align:center;color:#faf6dc;margin:38vh 0">请在支持 JavaScript 的浏览器里打开。</p></noscript>
 <script>
 (()=>{'use strict';
-const inApp=/MicroMessenger|QQ\/|Weibo|DingTalk|Lark|Feishu|AlipayClient/i.test(navigator.userAgent);let budget=inApp?1150000:2520000,dcap=inApp?1.75:2.5;
+const inApp=/MicroMessenger|QQ\/|Weibo|DingTalk|Lark|Feishu|AlipayClient/i.test(navigator.userAgent),phone=inApp||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&window.matchMedia&&matchMedia('(pointer:coarse)').matches);let budget=inApp?1150000:phone?1500000:2520000,dcap=inApp?1.75:phone?2:2.5,BS=phone?.72:.85;
 const $=id=>document.getElementById(id),world=$("play"),bg=$("ocean").getContext("2d",{alpha:false}),lo=$("under").getContext("2d"),hi=$("over").getContext("2d");
 const {PI,abs,sin,cos,atan2,exp,sqrt,hypot,pow,floor,ceil,max,min,round}=Math,T=PI*2;
 const sat=x=>min(1,max(0,x)),sm=x=>(x=sat(x),x*x*(3-2*x)),E=(a,b,t)=>sm((t-a)/(b-a)),mix=(a,b,t)=>a+t*(b-a),
@@ -181,8 +181,8 @@ function resize(force=false){
  if(!force&&W===innerWidth&&H===innerHeight&&D===min(dcap,devicePixelRatio||1,Math.sqrt(budget/(W*H))))return;
  W=innerWidth;H=innerHeight;X=W/2;U=min(W,H);K=U/390;
  D=min(dcap,devicePixelRatio||1,Math.sqrt(budget/(W*H)));
- for(let cv of [bg.canvas,lo.canvas,hi.canvas,soft?soft.canvas:spray]){cv.width=round(W*D);cv.height=round(H*D)}
- for(let c of [bg,lo,hi])c.setTransform(D,0,0,D,0,0);
+ for(let cv of [bg.canvas,lo.canvas,hi.canvas,soft?soft.canvas:spray]){const k=cv===bg.canvas?BS:1;cv.width=round(W*D*k);cv.height=round(H*D*k)}
+ for(let c of [lo,hi])c.setTransform(D,0,0,D,0,0);bg.setTransform(D*BS,0,0,D*BS,0,0);
 }
 spray.addEventListener('webglcontextlost',ev=>{ev.preventDefault();fallback();quality=yearQ=.5;resize(true)});
 
@@ -6168,7 +6168,7 @@ function camera(){
 function render(){
  points=0;hi.clearRect(0,0,W,H);lo.clearRect(0,0,W,H);
  interactTime();updateLens();camera();
- Ocean.draw(bg,{W,H,dpr:D,t:elapsed,story:t,horizon,dawn,pan,light:win(t,16,20.45,21.7,24.14),quality});
+ Ocean.draw(bg,{W,H,dpr:D*BS,t:elapsed,story:t,horizon,dawn,pan,light:win(t,16,20.45,21.7,24.14),quality});
  aurora();dawnClouds();shootingStars();lightShoal();Gala.render();
  if(t>=6&&yearA>.001)unveilYear();
  writeFire();
@@ -6221,14 +6221,14 @@ function tick(now){
  }
  elapsed+=dt*(1-.69*slow);
  if(gap>.029&&gap<.16&&elapsed>1.3)behind+=1;else behind=max(0,behind-.45);
- if(behind>18&&quality>.51){quality=max(.5,quality-.24);behind=0}
- else if(behind>18&&budget>700000){budget*=.72;behind=0;resize(true)}
+ if(behind>12&&quality>.51){quality=max(.5,quality-.24);behind=0}
+ else if(behind>12&&budget>700000){budget*=.72;behind=0;resize(true)}
  if(t<16||t>32.5)yearQ=quality;
  render();musicFrame()
 }
 // BOOT
 setupGL();resize();prepareStars();navigation();
-if(!gl)quality=yearQ=.5;else if(inApp)quality=yearQ=.6;
+if(!gl)quality=yearQ=.5;else if(phone)quality=yearQ=.6;
 world.addEventListener('contextmenu',e=>e.preventDefault());
 world.addEventListener('pointerdown',touchOn);
 world.addEventListener('pointermove',touchMove);
